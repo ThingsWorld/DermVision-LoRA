@@ -1,0 +1,19 @@
+{
+    "derm7pt_multimodal_train": {
+      "file_name": "derm7pt_multimodal_train.json",
+      "formatting": "sharegpt",
+      "columns": {
+        "messages": "conversations",
+        "images": "images"
+      }
+    },
+    "derm7pt_multimodal_test": {
+      "file_name": "derm7pt_multimodal_test.json", 
+      "formatting": "sharegpt",
+      "columns": {
+        "messages": "conversations",
+        "images": "images"
+      }
+    }
+}
+  

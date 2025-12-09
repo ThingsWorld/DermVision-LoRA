@@ -1,0 +1,1355 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>皮肤镜图像分析系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+        
+        .header p {
+            font-size: 1em;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            flex-wrap: wrap;
+            min-height: 700px;
+        }
+        
+        .upload-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 30px;
+            background: #f8f9fa;
+            border-right: 1px solid #e9ecef;
+        }
+        
+        .analysis-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 30px;
+            background: white;
+            border-right: 1px solid #e9ecef;
+        }
+        
+        .chat-section {
+            flex: 1;
+            min-width: 300px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+        
+        .section-title {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e9ecef;
+        }
+        
+        .section-title h3 {
+            color: #333;
+            font-size: 1.3em;
+            margin-left: 10px;
+        }
+        
+        .section-title i {
+            color: #667eea;
+            font-size: 1.2em;
+        }
+        
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 15px;
+            padding: 30px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            margin-bottom: 20px;
+        }
+        
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f8f9ff;
+            transform: translateY(-2px);
+        }
+        
+        .upload-area i {
+            font-size: 40px;
+            color: #667eea;
+            margin-bottom: 15px;
+        }
+        
+        .upload-area h4 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+        
+        .upload-area p {
+            color: #666;
+            margin-bottom: 15px;
+            font-size: 0.9em;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .upload-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+        
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .preview-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+        
+        .preview-image {
+            max-width: 100%;
+            max-height: 200px;
+            border-radius: 8px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+            display: none;
+        }
+        
+        .analyze-btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            width: 100%;
+            display: none;
+        }
+        
+        .analyze-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(76, 175, 80, 0.3);
+        }
+        
+        .analysis-result {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            max-height: 300px;
+            overflow-y: auto;
+            line-height: 1.6;
+            font-size: 14px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            border: 1px solid #e9ecef;
+            display: none;
+        }
+        
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #e9ecef;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background: #fafafa;
+        }
+        
+        .message {
+            margin-bottom: 15px;
+            max-width: 80%;
+            clear: both;
+        }
+        
+        .user-message {
+            float: right;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 15px 15px 5px 15px;
+        }
+        
+        .ai-message {
+            float: left;
+            background: white;
+            color: #333;
+            padding: 10px 15px;
+            border-radius: 15px 15px 15px 5px;
+            border: 1px solid #e9ecef;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .message-time {
+            font-size: 0.8em;
+            color: #999;
+            margin-top: 5px;
+            text-align: right;
+        }
+        
+        .chat-input-container {
+            padding: 15px;
+            border-top: 1px solid #e9ecef;
+            background: white;
+        }
+        
+        .chat-input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #e9ecef;
+            border-radius: 20px;
+            font-size: 14px;
+            resize: none;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+        
+        .chat-input:focus {
+            border-color: #667eea;
+        }
+        
+        .chat-controls {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        
+        .send-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(102, 126, 234, 0.3);
+        }
+        
+        .send-btn:disabled {
+            background: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .clear-btn {
+            background: #f8f9fa;
+            color: #666;
+            border: 1px solid #e9ecef;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+        
+        .clear-btn:hover {
+            background: #e9ecef;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 15px;
+        }
+        
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .error-message {
+            background: #ffe6e6;
+            color: #d32f2f;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.9em;
+            display: none;
+        }
+        
+        .success-message {
+            background: #e6ffe6;
+            color: #2e7d32;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.9em;
+            display: none;
+        }
+        
+        .file-info {
+            background: #e3f2fd;
+            padding: 12px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 0.9em;
+            display: none;
+        }
+        
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+        
+        .status-online {
+            background: #4CAF50;
+        }
+        
+        .status-offline {
+            background: #f44336;
+        }
+        
+        .chat-status {
+            font-size: 0.8em;
+            color: #666;
+            text-align: center;
+            padding: 10px;
+            font-style: italic;
+        }
+        
+        @media (max-width: 1200px) {
+            .main-content {
+                flex-direction: column;
+            }
+            
+            .upload-section, .analysis-section, .chat-section {
+                border-right: none;
+                border-bottom: 1px solid #e9ecef;
+            }
+            
+            .header {
+                padding: 25px 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.8em;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                border-radius: 15px;
+            }
+            
+            .upload-section, .analysis-section, .chat-section {
+                padding: 20px;
+            }
+            
+            .chat-container {
+                height: 400px;
+            }
+        }
+
+        /* 示例问题样式 */
+        .example-questions {
+            margin-top: 10px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border: 1px solid #e9ecef;
+        }
+
+        .example-questions span {
+            display: inline-block;
+            margin: 3px;
+            padding: 5px 10px;
+            background: #e9ecef;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.3s;
+        }
+
+        .example-questions span:hover {
+            background: #667eea;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* 消息动画 */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message {
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        /* 滚动条样式 */
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+
+        .analysis-result::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .analysis-result::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 3px;
+        }
+
+        .analysis-result::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 3px;
+        }
+
+        .analysis-result::-webkit-scrollbar-thumb:hover {
+            background: #a1a1a1;
+        }
+
+    /* 响应式调整 */
+    @media (max-width: 768px) {
+        .example-questions {
+            display: none; /* 在小屏幕上隐藏示例问题 */
+        }
+        
+        .chat-container {
+            height: 350px;
+        }
+        
+        .analysis-result {
+            max-height: 250px;
+        }
+    }
+
+    /* 打印样式 */
+    @media print {
+        .upload-section,
+        .chat-section,
+        .upload-btn,
+        .analyze-btn,
+        .send-btn,
+        .clear-btn {
+            display: none !important;
+        }
+        
+        .analysis-section {
+            width: 100%;
+            border: none;
+        }
+        
+        .analysis-result {
+            max-height: none;
+            border: 1px solid #000;
+        }
+    }
+
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-microscope"></i> 皮肤镜图像分析系统</h1>
+            <p>上传皮肤镜图像，获取AI分析并与AI对话</p>
+            <div style="margin-top: 15px; font-size: 0.85em;">
+                <span class="status-indicator" id="apiStatus"></span>
+                <span id="apiStatusText">API状态: 检查中...</span>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <!-- 上传区域 -->
+            <div class="upload-section">
+                <div class="section-title">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h3>图像上传</h3>
+                </div>
+                
+                <div class="upload-area" id="uploadArea">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <h4>点击或拖拽上传图片</h4>
+                    <p>支持 JPG, PNG, BMP 格式</p>
+                    <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                        选择文件
+                    </button>
+                    <input type="file" id="fileInput" class="file-input" accept="image/*" onchange="handleFileSelect(event)">
+                </div>
+                
+                <div class="preview-container">
+                    <img id="previewImage" class="preview-image" alt="预览图片">
+                </div>
+                
+                <button id="analyzeBtn" class="analyze-btn" onclick="analyzeImage()">
+                    <i class="fas fa-search"></i> 开始分析
+                </button>
+                
+                <div id="fileInfo" class="file-info">
+                    <p><strong>文件信息:</strong> <span id="fileName"></span></p>
+                </div>
+                
+                <div id="successMessage" class="success-message">
+                    <i class="fas fa-check-circle"></i> <span id="successText"></span>
+                </div>
+                
+                <div id="errorMessage" class="error-message">
+                    <i class="fas fa-exclamation-circle"></i> <span id="errorText"></span>
+                </div>
+            </div>
+            
+            <!-- 分析结果区域 -->
+            <div class="analysis-section">
+                <div class="section-title">
+                    <i class="fas fa-chart-line"></i>
+                    <h3>分析结果</h3>
+                </div>
+                
+                <div id="loading" class="loading">
+                    <div class="spinner"></div>
+                    <p>正在分析图像，请稍候...</p>
+                </div>
+                
+                <div id="analysisResult" class="analysis-result">
+                    <!-- 分析结果将显示在这里 -->
+                </div>
+                
+                <div id="resultError" class="error-message">
+                    <i class="fas fa-exclamation-triangle"></i> <span id="resultErrorText"></span>
+                </div>
+            </div>
+            
+            <!-- 聊天区域 -->
+            <div class="chat-section">
+                <div class="section-title">
+                    <i class="fas fa-comments"></i>
+                    <h3>AI对话</h3>
+                </div>
+                
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="chat-status" id="chatStatus">
+                            请先上传图片并进行分析，然后开始对话
+                        </div>
+                    </div>
+                    
+                    <div class="chat-input-container">
+                        <textarea 
+                            id="chatInput" 
+                            class="chat-input" 
+                            placeholder="输入您的问题... (例如：这个病变是良性的吗？有什么治疗建议？)"
+                            rows="2"
+                            onkeydown="handleChatKeydown(event)"
+                        ></textarea>
+                        
+                        <div class="chat-controls">
+                            <button class="clear-btn" onclick="clearChat()">
+                                <i class="fas fa-trash-alt"></i> 清空
+                            </button>
+                            <button id="sendBtn" class="send-btn" onclick="sendMessage()" disabled>
+                                <i class="fas fa-paper-plane"></i> 发送
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="chatLoading" class="loading" style="display: none;">
+                    <div class="spinner"></div>
+                    <p>AI正在思考...</p>
+                </div>
+                
+                <div id="chatError" class="error-message">
+                    <i class="fas fa-exclamation-circle"></i> <span id="chatErrorText"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentSession = {
+            id: null,
+            imageUrl: null,
+            messages: []
+        };
+        
+        // 检查API状态
+        function checkApiStatus() {
+            fetch('/health')
+                .then(response => response.json())
+                .then(data => {
+                    const statusIndicator = document.getElementById('apiStatus');
+                    const statusText = document.getElementById('apiStatusText');
+                    
+                    if (data.api_available) {
+                        statusIndicator.className = 'status-indicator status-online';
+                        statusText.textContent = 'API状态: 在线';
+                    } else {
+                        statusIndicator.className = 'status-indicator status-offline';
+                        statusText.textContent = 'API状态: 离线';
+                    }
+                })
+                .catch(() => {
+                    const statusIndicator = document.getElementById('apiStatus');
+                    const statusText = document.getElementById('apiStatusText');
+                    statusIndicator.className = 'status-indicator status-offline';
+                    statusText.textContent = 'API状态: 无法连接';
+                });
+        }
+        
+        // 页面加载时检查API状态
+        document.addEventListener('DOMContentLoaded', function() {
+            checkApiStatus();
+            setInterval(checkApiStatus, 30000);
+            
+            // 设置拖放功能
+            const uploadArea = document.getElementById('uploadArea');
+            
+            uploadArea.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#764ba2';
+                this.style.transform = 'translateY(-2px)';
+            });
+            
+            uploadArea.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#667eea';
+                this.style.transform = 'translateY(0)';
+            });
+            
+            uploadArea.addEventListener('drop', function(e) {
+                e.preventDefault();
+                this.style.borderColor = '#667eea';
+                this.style.transform = 'translateY(0)';
+                
+                if (e.dataTransfer.files.length > 0) {
+                    handleFileSelect({ target: { files: e.dataTransfer.files } });
+                }
+            });
+            
+            // 初始化聊天输入框
+            const chatInput = document.getElementById('chatInput');
+            chatInput.addEventListener('input', function() {
+                this.style.height = 'auto';
+                this.style.height = (this.scrollHeight) + 'px';
+            });
+        });
+        
+        // 处理文件选择
+        function handleFileSelect(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            
+            // 检查文件类型
+            const validTypes = ['image/jpeg', 'image/png', 'image/bmp', 'image/gif'];
+            if (!validTypes.includes(file.type)) {
+                showError('请选择有效的图片文件 (JPG, PNG, BMP, GIF)');
+                return;
+            }
+            
+            // 检查文件大小 (限制为10MB)
+            if (file.size > 10 * 1024 * 1024) {
+                showError('文件大小不能超过10MB');
+                return;
+            }
+            
+            // 显示文件信息
+            document.getElementById('fileName').textContent = `${file.name} (${(file.size / 1024).toFixed(2)} KB)`;
+            document.getElementById('fileInfo').style.display = 'block';
+            
+            // 显示成功消息
+            showSuccess('文件已成功选择');
+            
+            // 预览图片
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const previewImage = document.getElementById('previewImage');
+                previewImage.src = e.target.result;
+                previewImage.style.display = 'block';
+                
+                // 显示分析按钮
+                document.getElementById('analyzeBtn').style.display = 'block';
+                
+                // 清除之前的分析结果
+                document.getElementById('analysisResult').style.display = 'none';
+                document.getElementById('analysisResult').textContent = '';
+                document.getElementById('resultError').style.display = 'none';
+                
+                // 上传文件到服务器
+                uploadFile(file, e.target.result);
+            };
+            reader.readAsDataURL(file);
+        }
+        
+        // 上传文件到服务器
+        function uploadFile(file, dataUrl) {
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            fetch('/upload', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    // 保存会话信息
+                    currentSession.id = data.session_id;
+                    currentSession.imageUrl = data.image_url;
+                    currentSession.messages = [];
+                    
+                    // 更新聊天状态
+                    document.getElementById('chatStatus').textContent = '图片已上传，请点击"开始分析"按钮';
+                    
+                    // 启用发送按钮
+                    document.getElementById('sendBtn').disabled = false;
+                    
+                    showSuccess('图片上传成功，可以开始分析了');
+                } else {
+                    showError(data.error || '上传失败');
+                }
+            })
+            .catch(error => {
+                showError('上传失败，请检查网络连接');
+                console.error('Upload error:', error);
+            });
+        }
+        
+        // 分析图片
+        function analyzeImage() {
+            if (!currentSession.id) {
+                showError('请先上传图片');
+                return;
+            }
+            
+            // 显示加载动画
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('analysisResult').style.display = 'none';
+            document.getElementById('resultError').style.display = 'none';
+            
+            // 发送分析请求
+            fetch('/analyze', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    image_url: currentSession.imageUrl
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // 隐藏加载动画
+                document.getElementById('loading').style.display = 'none';
+                
+                if (data.success) {
+                    // 显示分析结果
+                    const resultDiv = document.getElementById('analysisResult');
+                    resultDiv.textContent = data.analysis;
+                    resultDiv.style.display = 'block';
+                    
+                    // 将分析结果添加到聊天历史
+                    addMessage('assistant', data.analysis);
+                    
+                    // 更新聊天状态
+                    document.getElementById('chatStatus').style.display = 'none';
+                    
+                    showSuccess('分析完成！现在可以与AI对话了');
+                } else {
+                    // 显示错误
+                    document.getElementById('resultErrorText').textContent = data.error || '分析失败';
+                    document.getElementById('resultError').style.display = 'block';
+                }
+            })
+            .catch(error => {
+                // 隐藏加载动画
+                document.getElementById('loading').style.display = 'none';
+                
+                // 显示错误
+                document.getElementById('resultErrorText').textContent = '网络错误，请检查API服务是否运行';
+                document.getElementById('resultError').style.display = 'block';
+                console.error('Error:', error);
+            });
+        }
+        
+        // 发送聊天消息
+        function sendMessage() {
+            const chatInput = document.getElementById('chatInput');
+            const message = chatInput.value.trim();
+            
+            if (!message) {
+                showChatError('请输入消息');
+                return;
+            }
+            
+            if (!currentSession.id) {
+                showChatError('请先上传图片');
+                return;
+            }
+            
+            // 添加用户消息到聊天界面
+            addMessage('user', message);
+            
+            // 清空输入框
+            chatInput.value = '';
+            chatInput.style.height = 'auto';
+            
+            // 显示加载动画
+            document.getElementById('chatLoading').style.display = 'block';
+            document.getElementById('chatError').style.display = 'none';
+            
+            // 禁用发送按钮
+            document.getElementById('sendBtn').disabled = true;
+            
+            // 发送聊天请求
+            fetch('/chat', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    session_id: currentSession.id,
+                    message: message
+                })
+            })
+            .then(response => response.json())
+            .then(data => {
+                // 隐藏加载动画
+                document.getElementById('chatLoading').style.display = 'none';
+                
+                if (data.success) {
+                    // 添加AI回复到聊天界面
+                    addMessage('assistant', data.response);
+                } else {
+                    showChatError(data.error || '聊天失败');
+                }
+                
+                // 启用发送按钮
+                document.getElementById('sendBtn').disabled = false;
+            })
+            .catch(error => {
+                // 隐藏加载动画
+                document.getElementById('chatLoading').style.display = 'none';
+                
+                // 启用发送按钮
+                document.getElementById('sendBtn').disabled = false;
+                
+                showChatError('网络错误，请检查连接');
+                console.error('Chat error:', error);
+            });
+        }
+        
+        // 添加消息到聊天界面
+        function addMessage(role, content) {
+            const chatMessages = document.getElementById('chatMessages');
+            const chatStatus = document.getElementById('chatStatus');
+            
+            // 隐藏状态提示
+            if (chatStatus.style.display !== 'none') {
+                chatStatus.style.display = 'none';
+            }
+            
+            // 创建消息元素
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message';
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = role === 'user' ? 'user-message' : 'ai-message';
+            contentDiv.textContent = content;
+            
+            const timeDiv = document.createElement('div');
+            timeDiv.className = 'message-time';
+            timeDiv.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            
+            messageDiv.appendChild(contentDiv);
+            messageDiv.appendChild(timeDiv);
+            chatMessages.appendChild(messageDiv);
+            
+            // 滚动到底部
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            
+            // 保存到会话历史
+            currentSession.messages.push({ role, content, timestamp: new Date().toISOString() });
+        }
+        
+        // 清空聊天记录
+        function clearChat() {
+            const chatMessages = document.getElementById('chatMessages');
+            const chatStatus = document.getElementById('chatStatus');
+            
+            // 清空消息
+            chatMessages.innerHTML = '';
+            
+            // 显示状态提示
+            chatStatus.style.display = 'block';
+            chatStatus.textContent = currentSession.id ? 
+                '聊天记录已清空，可以开始新的对话' : 
+                '请先上传图片并进行分析，然后开始对话';
+            
+            // 清空会话消息
+            currentSession.messages = [];
+        }
+        
+        // 处理聊天输入框按键
+        function handleChatKeydown(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+        
+        // 显示错误消息
+        function showError(message) {
+    const errorDiv = document.getElementById('errorMessage');
+    document.getElementById('errorText').textContent = message;
+    errorDiv.style.display = 'block';
+    
+    // 3秒后自动隐藏
+    setTimeout(() => {
+        errorDiv.style.display = 'none';
+    }, 3000);
+}
+
+// 显示成功消息
+function showSuccess(message) {
+    const successDiv = document.getElementById('successMessage');
+    document.getElementById('successText').textContent = message;
+    successDiv.style.display = 'block';
+    
+    // 3秒后自动隐藏
+    setTimeout(() => {
+        successDiv.style.display = 'none';
+    }, 3000);
+}
+
+// 显示聊天错误消息
+function showChatError(message) {
+    const errorDiv = document.getElementById('chatError');
+    document.getElementById('chatErrorText').textContent = message;
+    errorDiv.style.display = 'block';
+    
+    // 3秒后自动隐藏
+    setTimeout(() => {
+        errorDiv.style.display = 'none';
+    }, 3000);
+}
+
+// 复制分析结果到剪贴板
+function copyToClipboard() {
+    const resultText = document.getElementById('analysisResult').textContent;
+    if (!resultText) return;
+    
+    navigator.clipboard.writeText(resultText)
+        .then(() => {
+            showSuccess('分析结果已复制到剪贴板');
+        })
+        .catch(err => {
+            console.error('复制失败:', err);
+        });
+}
+
+// 获取会话信息
+function getSessionInfo() {
+    if (!currentSession.id) return;
+    
+    fetch(`/session/${currentSession.id}`)
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                console.log('会话信息:', data.session);
+            }
+        })
+        .catch(error => {
+            console.error('获取会话信息失败:', error);
+        });
+}
+
+// 示例对话提示
+const exampleQuestions = [
+    "这个病变是良性的吗？",
+    "有什么治疗建议？",
+    "需要做哪些进一步的检查？",
+    "这个病变的恶性风险有多大？",
+    "可以详细解释一下这些皮肤镜特征吗？"
+];
+
+// 显示示例问题
+function showExampleQuestions() {
+    const chatInput = document.getElementById('chatInput');
+    const examplesDiv = document.createElement('div');
+    examplesDiv.className = 'example-questions';
+    examplesDiv.style.marginTop = '10px';
+    examplesDiv.style.fontSize = '0.9em';
+    examplesDiv.style.color = '#666';
+    
+    examplesDiv.innerHTML = '<strong>示例问题:</strong><br>';
+    
+    exampleQuestions.forEach((question, index) => {
+        const questionSpan = document.createElement('span');
+        questionSpan.textContent = question;
+        questionSpan.style.display = 'inline-block';
+        questionSpan.style.margin = '5px';
+        questionSpan.style.padding = '5px 10px';
+        questionSpan.style.background = '#f0f0f0';
+        questionSpan.style.borderRadius = '15px';
+        questionSpan.style.cursor = 'pointer';
+        questionSpan.style.transition = 'all 0.3s';
+        
+        questionSpan.onmouseover = function() {
+            this.style.background = '#e0e0e0';
+        };
+        
+        questionSpan.onmouseout = function() {
+            this.style.background = '#f0f0f0';
+        };
+        
+        questionSpan.onclick = function() {
+            chatInput.value = question;
+            chatInput.focus();
+            chatInput.style.height = 'auto';
+            chatInput.style.height = (chatInput.scrollHeight) + 'px';
+        };
+        
+        examplesDiv.appendChild(questionSpan);
+    });
+    
+    const chatContainer = document.querySelector('.chat-input-container');
+    if (!document.querySelector('.example-questions')) {
+        chatContainer.parentNode.insertBefore(examplesDiv, chatContainer.nextSibling);
+    }
+}
+
+// 页面加载完成后显示示例问题
+window.onload = function() {
+    setTimeout(showExampleQuestions, 1000);
+};
+
+// 导出分析结果
+function exportAnalysis() {
+    const analysisText = document.getElementById('analysisResult').textContent;
+    if (!analysisText) {
+        showError('没有分析结果可导出');
+        return;
+    }
+    
+    const blob = new Blob([analysisText], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `皮肤镜分析_${new Date().toISOString().slice(0, 10)}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    
+    showSuccess('分析结果已导出');
+}
+
+// 添加导出按钮到分析结果区域
+function addExportButton() {
+    const resultDiv = document.getElementById('analysisResult');
+    if (resultDiv && !document.getElementById('exportBtn')) {
+        const exportBtn = document.createElement('button');
+        exportBtn.id = 'exportBtn';
+        exportBtn.innerHTML = '<i class="fas fa-download"></i> 导出结果';
+        exportBtn.style.position = 'absolute';
+        exportBtn.style.top = '10px';
+        exportBtn.style.right = '10px';
+        exportBtn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+        exportBtn.style.color = 'white';
+        exportBtn.style.border = 'none';
+        exportBtn.style.padding = '5px 10px';
+        exportBtn.style.borderRadius = '15px';
+        exportBtn.style.cursor = 'pointer';
+        exportBtn.style.fontSize = '12px';
+        exportBtn.style.transition = 'all 0.3s';
+        
+        exportBtn.onmouseover = function() {
+            this.style.transform = 'translateY(-2px)';
+            this.style.boxShadow = '0 5px 10px rgba(102, 126, 234, 0.3)';
+        };
+        
+        exportBtn.onmouseout = function() {
+            this.style.transform = 'translateY(0)';
+            this.style.boxShadow = 'none';
+        };
+        
+        exportBtn.onclick = exportAnalysis;
+        
+        resultDiv.style.position = 'relative';
+        resultDiv.appendChild(exportBtn);
+    }
+}
+
+// 监听分析结果显示
+const observer = new MutationObserver(function(mutations) {
+    mutations.forEach(function(mutation) {
+        if (mutation.type === 'childList' || mutation.type === 'characterData') {
+            const resultDiv = document.getElementById('analysisResult');
+            if (resultDiv.style.display === 'block' && resultDiv.textContent.trim()) {
+                addExportButton();
+            }
+        }
+    });
+});
+
+// 开始观察分析结果区域
+const resultDiv = document.getElementById('analysisResult');
+if (resultDiv) {
+    observer.observe(resultDiv, {
+        childList: true,
+        characterData: true,
+        subtree: true
+    });
+}
+
+// 添加键盘快捷键
+document.addEventListener('keydown', function(event) {
+    // Ctrl + Enter: 发送消息
+    if (event.ctrlKey && event.key === 'Enter') {
+        event.preventDefault();
+        sendMessage();
+    }
+    
+    // Ctrl + A: 分析图片
+    if (event.ctrlKey && event.key === 'a') {
+        event.preventDefault();
+        analyzeImage();
+    }
+    
+    // Ctrl + U: 触发文件选择
+    if (event.ctrlKey && event.key === 'u') {
+        event.preventDefault();
+        document.getElementById('fileInput').click();
+    }
+});
+
+// 添加帮助提示
+function showHelp() {
+    const helpText = `
+快捷键:
+- Ctrl + U: 上传图片
+- Ctrl + A: 开始分析
+- Ctrl + Enter: 发送消息
+- Enter: 发送消息 (无Shift键)
+- Shift + Enter: 换行
+
+示例问题:
+1. 这个病变是良性的吗？
+2. 有什么治疗建议？
+3. 需要做哪些进一步的检查？
+4. 这个病变的恶性风险有多大？
+5. 可以详细解释一下这些皮肤镜特征吗？
+
+注意事项:
+- 支持JPG、PNG、BMP格式
+- 文件大小不超过10MB
+- 分析结果可以导出为文本文件
+- 聊天记录会自动保存
+    `;
+    
+    alert(helpText);
+}
+
+// 添加帮助按钮到页面
+function addHelpButton() {
+    const helpBtn = document.createElement('button');
+    helpBtn.innerHTML = '<i class="fas fa-question-circle"></i>';
+    helpBtn.style.position = 'fixed';
+    helpBtn.style.bottom = '20px';
+    helpBtn.style.right = '20px';
+    helpBtn.style.width = '50px';
+    helpBtn.style.height = '50px';
+    helpBtn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+    helpBtn.style.color = 'white';
+    helpBtn.style.border = 'none';
+    helpBtn.style.borderRadius = '50%';
+    helpBtn.style.cursor = 'pointer';
+    helpBtn.style.fontSize = '20px';
+    helpBtn.style.boxShadow = '0 5px 15px rgba(0,0,0,0.3)';
+    helpBtn.style.transition = 'all 0.3s';
+    helpBtn.style.zIndex = '1000';
+    
+    helpBtn.onmouseover = function() {
+        this.style.transform = 'scale(1.1)';
+        this.style.boxShadow = '0 8px 20px rgba(0,0,0,0.4)';
+    };
+    
+    helpBtn.onmouseout = function() {
+        this.style.transform = 'scale(1)';
+        this.style.boxShadow = '0 5px 15px rgba(0,0,0,0.3)';
+    };
+    
+    helpBtn.onclick = showHelp;
+    
+    document.body.appendChild(helpBtn);
+}
+
+// 页面加载完成后添加帮助按钮
+document.addEventListener('DOMContentLoaded', function() {
+    setTimeout(addHelpButton, 500);
+});
+
+// 自动保存聊天记录到本地存储
+function saveChatToLocal() {
+    if (currentSession.id && currentSession.messages.length > 0) {
+        const chatData = {
+            sessionId: currentSession.id,
+            imageUrl: currentSession.imageUrl,
+            messages: currentSession.messages,
+            timestamp: new Date().toISOString()
+        };
+        
+        localStorage.setItem('skin_analysis_chat', JSON.stringify(chatData));
+    }
+}
+
+// 从本地存储加载聊天记录
+function loadChatFromLocal() {
+    const savedChat = localStorage.getItem('skin_analysis_chat');
+    if (savedChat) {
+        try {
+            const chatData = JSON.parse(savedChat);
+            
+            // 检查是否过期（24小时）
+            const savedTime = new Date(chatData.timestamp);
+            const currentTime = new Date();
+            const hoursDiff = (currentTime - savedTime) / (1000 * 60 * 60);
+            
+            if (hoursDiff < 24) {
+                currentSession.id = chatData.sessionId;
+                currentSession.imageUrl = chatData.imageUrl;
+                currentSession.messages = chatData.messages;
+                
+                // 恢复聊天界面
+                const chatMessages = document.getElementById('chatMessages');
+                chatMessages.innerHTML = '';
+                
+                chatData.messages.forEach(msg => {
+                    addMessage(msg.role, msg.content);
+                });
+                
+                // 启用发送按钮
+                document.getElementById('sendBtn').disabled = false;
+                
+                // 更新状态
+                document.getElementById('chatStatus').style.display = 'none';
+                
+                showSuccess('已恢复上次的聊天记录');
+            } else {
+                localStorage.removeItem('skin_analysis_chat');
+            }
+        } catch (error) {
+            console.error('加载聊天记录失败:', error);
+        }
+    }
+}
+
+// 定期保存聊天记录
+setInterval(saveChatToLocal, 30000); // 每30秒保存一次
+
+// 页面加载时尝试加载聊天记录
+window.addEventListener('load', function() {
+    setTimeout(loadChatFromLocal, 1000);
+});
+
+// 添加聊天记录管理功能
+function manageChatHistory() {
+    const savedChat = localStorage.getItem('skin_analysis_chat');
+    if (savedChat) {
+        const confirmDelete = confirm('是否清除本地保存的聊天记录？');
+        if (confirmDelete) {
+            localStorage.removeItem('skin_analysis_chat');
+            showSuccess('聊天记录已清除');
+        }
+    } else {
+        alert('没有找到本地聊天记录');
+    }
+}
+    </script>
+</body>
+</html>
